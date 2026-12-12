@@ -1,4 +1,3 @@
-import { cacheLife } from "next/cache";
 import { site } from "@/content/site";
 
 /** Set at build time in next.config.ts, so it is the time of the last deploy. */
@@ -15,14 +14,9 @@ const fmt = new Intl.DateTimeFormat("en-US", {
   timeZoneName: "short",
 });
 
-async function currentYear() {
-  "use cache";
-  cacheLife("days");
-  return new Date().getFullYear();
-}
-
-export async function SiteFooter() {
-  const year = await currentYear();
+export function SiteFooter() {
+  // The year of the last deploy (the site is static, built once per push).
+  const year = new Date(updated ?? 0).getUTCFullYear();
   return (
     <footer className="mx-auto mt-40 w-full max-w-3xl px-6 pb-10 text-sm text-muted sm:px-8">
       <p>

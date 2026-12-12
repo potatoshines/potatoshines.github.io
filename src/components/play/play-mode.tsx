@@ -155,7 +155,7 @@ export function PlayMode() {
             <Slider id="musicVol" label="Music volume" min={0} max={1} step={0.05} />
             <Slider id="sfxVol" label="Effects volume" min={0} max={1} step={0.05} />
             <div>
-              <div style={{ fontSize: 13, marginBottom: 4 }}>Phase sound (hold Shift to hear)</div>
+              <div style={{ fontSize: 13, marginBottom: 4 }}>Phase sound (hold <span className="k-key">Shift</span><span className="k-touch">Phase</span> to hear)</div>
               <div className="seg" id="segPhase" />
             </div>
             <Slider id="outline" label="Ink outline" min={0} max={3} step={0.1} />

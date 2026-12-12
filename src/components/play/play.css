@@ -181,7 +181,7 @@ body.playing #game { visibility: visible; }
   @keyframes playPin { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 }
 /* sound on/off: top right, next to Settings */
-#mute { top: 16px; right: 16px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; color: var(--hud); opacity: 0.8; filter: drop-shadow(0 1px 3px var(--hudSh)); }
+#game #mute { top: 16px; right: 16px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; color: var(--hud); opacity: 0.8; filter: drop-shadow(0 1px 3px var(--hudSh)); }
 #mute:hover { opacity: 1; }
 #mute .off { display: none; }
 #mute[aria-pressed="true"] .on { display: none; }
@@ -217,7 +217,28 @@ body.playing #game { visibility: visible; }
 }
 @media (max-width: 640px) {
   #look { top: 60px; right: 8px; width: calc(100% - 16px); }
-  #mute { top: 12px; right: 8px; }
+  #game #mute { top: 12px; right: 8px; }
+  /* fast travel: wrap onto two centered rows so every stop fits */
+  #travel { flex-wrap: wrap; justify-content: center; white-space: normal; overflow: visible; row-gap: 0; }
+  #travel button { padding: 6px 8px; }
   #stamps { top: 12px; left: 12px; }
   #game #area { top: 72px; padding: 28px 90px 32px 18px; }
+}
+
+/* phones and tablets */
+#look .k-touch { display: none; }
+@media (pointer: coarse) {
+  #look .k-key { display: none; }
+  #look .k-touch { display: inline; }
+}
+@media (hover: none) {
+  /* no hover on touch: the Play button's tooltip would stick after a tap */
+  #play .tip { display: none; }
+}
+@media (pointer: coarse) {
+  /* the open Settings panel ends above the joystick and Phase button */
+  #look { max-height: calc(100% - 210px); }
+}
+@media (pointer: coarse) and (max-width: 640px) {
+  #panel { bottom: 232px; }
 }

@@ -7,7 +7,7 @@ export const site = {
   brand: "shinanigans",
   name: "Shin Aung",
   tagline: "Computer Science",
-  url: "https://shinanigans.vercel.app", // TODO: final domain
+  url: "https://potatoshines.github.io",
   email: "shinaung.tech@gmail.com",
   links: {
     github: "https://github.com/potatoshines",
