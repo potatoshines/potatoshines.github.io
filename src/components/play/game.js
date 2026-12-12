@@ -673,7 +673,9 @@ function placeKey(cam){const k=$('ikey');
  kv.set(near.x+(near.kx||0),H(near.x,near.z)+(near.ky||3.5),near.z).project(cam);
  const c=document.querySelector('#game canvas');k.style.left=((kv.x+1)/2*c.clientWidth)+'px';k.style.top=Math.max(110,(1-kv.y)/2*c.clientHeight)+'px';k.hidden=false}
 const dv=new THREE.Vector3();let demoCap='';
-const DEMO_CAP=matchMedia('(pointer:coarse)').matches?{W:'Drag the joystick to drive',A:'Drag the joystick to drive',D:'Drag the joystick to drive',S:'Drag the joystick to drive',click:'Tap the ground to drive there',shift:'Hold <kbd>Phase</kbd> to drive through things',travel:'Fast travel from the bar below'}
+// phones have no joystick or Phase button: tap the ground and the rover drives there, through anything in the way
+const T_GO='Tap the ground to drive there';
+const DEMO_CAP=matchMedia('(pointer:coarse)').matches?{W:T_GO,A:T_GO,D:T_GO,S:T_GO,click:T_GO,shift:'It drives right through things',travel:'Fast travel from the bar below'}
  :{click:'Click the ground to drive there',shift:'Hold <kbd>Shift</kbd> to phase through things',travel:'Fast travel from the bar below'};
 let demoStep=-1;
 function placeDemo(cam){const el=$('demoCap');if(!yard.cap||mode!=='game'){el.hidden=true;demoStep=-1;return}

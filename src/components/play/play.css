@@ -89,8 +89,8 @@ body.playing #game { visibility: visible; }
 #game canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 #game .hud { position: absolute; font: 500 14px var(--pf); color: var(--k); }
 #game .chip { background: #e6e9ee; border: 3px solid var(--k); border-radius: 10px; box-shadow: 3px 3px 0 var(--k); padding: 6px 12px; }
-#stamps { top: 16px; left: 16px; display: flex; align-items: center; gap: 10px; }
-#stamps i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--k); margin-left: 3px; }
+#game #stamps { top: 16px; left: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 10px; }
+#stamps i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--k); margin-left: 2px; }
 #stamps i.on { background: #7c93b8; }
 #travel { left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: 4px; max-width: calc(100% - 150px); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
 #gfade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; background: linear-gradient(transparent, var(--hudBg)); opacity: 0.55; }
@@ -210,26 +210,24 @@ body.playing #game { visibility: visible; }
 #joy b { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #e6e9ee; border: 3px solid var(--k); }
 #phb { display: none; left: 146px; bottom: 44px; width: 64px; height: 64px; border-radius: 50%; background: #f4efe1; border: 3px solid var(--k); box-shadow: 3px 3px 0 var(--k); font: 600 13px var(--pf); color: #151922; touch-action: none; user-select: none; -webkit-user-select: none; }
 #phb.on { background: #fff; box-shadow: 1px 1px 0 var(--k), 2.4px 1.8px 0 rgba(79, 209, 255, 0.5), 3.8px 2.6px 0 rgba(255, 90, 90, 0.45); transform: translate(2px, 2px); }
+/* phones and tablets: no joystick or Phase button, you tap the ground to drive */
 @media (pointer: coarse) {
-  #joy, #phb { display: block; }
-  #travel { bottom: 146px; max-width: calc(100% - 32px); }
-  #panel { bottom: 192px; }
+  #panel { bottom: 96px; }
 }
 @media (max-width: 640px) {
   #look { top: 60px; right: 8px; width: calc(100% - 16px); }
   #game #mute { top: 12px; right: 8px; }
-  /* fast travel: wrap onto two centered rows so every stop fits */
-  #travel { flex-wrap: wrap; justify-content: center; white-space: normal; overflow: visible; row-gap: 0; }
-  #travel button { padding: 6px 8px; }
-  #stamps { top: 12px; left: 12px; }
+  /* fast travel: two rows of three along the bottom, left of the Play button */
+  #travel { left: 8px; right: 114px; bottom: 10px; transform: none; max-width: none; display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; column-gap: 2px; overflow: visible; }
+  #travel button { padding: 4px 8px; min-height: 32px; }
+  #game #stamps { top: 12px; left: 12px; font-size: 12px; padding: 3px 8px; gap: 6px; border-width: 2px; box-shadow: 2px 2px 0 var(--k); }
+  #stamps i { width: 7px; height: 7px; margin-left: 1.5px; }
   #game #area { top: 72px; padding: 28px 90px 32px 18px; }
 }
 
 /* phones and tablets */
-#look .k-touch { display: none; }
 @media (pointer: coarse) {
   #look .k-key { display: none; }
-  #look .k-touch { display: inline; }
 }
 @media (hover: none) {
   /* no hover on touch: the Play button's tooltip would stick after a tap */
@@ -237,8 +235,5 @@ body.playing #game { visibility: visible; }
 }
 @media (pointer: coarse) {
   /* the open Settings panel ends above the joystick and Phase button */
-  #look { max-height: calc(100% - 210px); }
-}
-@media (pointer: coarse) and (max-width: 640px) {
-  #panel { bottom: 232px; }
+  #look { max-height: calc(100% - 180px); }
 }
