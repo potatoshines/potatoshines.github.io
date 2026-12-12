@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/*
+ * Approved palette (Dec 11, 2026). Dark first; light is ready for the toggle
+ * via [data-theme="light"] on <html>. Source: design/palette.css.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #21344c;
+  --text: #e6e9ee; /* 10.4:1 on bg */
+  --muted: #a5b2c4; /* 5.9:1 */
+  --hairline: rgb(255 255 255 / 0.06);
+  --accent: #7c93b8; /* 4.0:1: large text, UI and focus rings only */
+  --glow: #496b968c; /* soft radial glow, top right */
+  --star-bright: #d6e2f5; /* lit stars and pulses in the hero */
+  /* hero name and tagline float above the starfield */
+  --lift: 0 1px 2px rgb(8 16 30 / 0.45), 0 8px 24px rgb(8 16 30 / 0.55), 0 18px 48px rgb(8 16 30 / 0.35);
+  --lift-soft: 0 1px 2px rgb(8 16 30 / 0.4), 0 6px 18px rgb(8 16 30 / 0.45);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e5f0ff;
+  --text: #212a35;
+  --muted: #4d6585;
+  --hairline: rgb(0 0 0 / 0.069);
+  --accent: #375d9b;
+  --glow: #b1cdf299;
+  --star-bright: #2c4f86;
+  --lift: 0 1px 1px rgb(33 52 76 / 0.12), 0 8px 22px rgb(33 52 76 / 0.2), 0 18px 44px rgb(55 93 155 / 0.16);
+  --lift-soft: 0 1px 1px rgb(33 52 76 / 0.1), 0 6px 16px rgb(33 52 76 / 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-sans: var(--font-body);
+}
+
+html {
+  background: var(--bg);
+  transition: background-color 0.4s ease;
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  min-height: 100dvh;
+  /* No background here: the page color lives on <html> so the fixed glow and
+     starfield canvas (negative z-index) can sit between it and the content. */
+  color: var(--text);
+  transition: color 0.4s ease;
+  font-family: var(--font-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* One soft fixed glow behind everything, top right. No fade to black. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  top: -28vmax;
+  right: -22vmax;
+  width: 75vmax;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  pointer-events: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+
+  /* Hero text lifted off the starfield with a soft layered shadow. */
+  .lift {
+    text-shadow: var(--lift);
+  }
+  .lift-soft {
+    text-shadow: var(--lift-soft);
+  }
+
+  /* Text links: underline in a quiet tint, brighten on hover. */
+  .link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+  .link:hover {
+    text-decoration-color: var(--text);
+  }
+
+  /* Copy Shin still needs to write. Grep for placeholder( in src/content. */
+  .placeholder {
+    color: var(--muted);
+    text-decoration: underline dashed color-mix(in srgb, var(--muted) 60%, transparent);
+    text-underline-offset: 5px;
+  }
+}
+
+/* Theme toggle: moon in dark mode, sun in light mode, morphing between. */
+.theme-toggle svg * {
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease;
+}
+.tt-core {
+  transform: scale(1.6);
+}
+.tt-rays {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.6);
+}
+[data-theme="light"] .tt-core {
+  transform: none;
+}
+[data-theme="light"] .tt-bite {
+  transform: translate(8px, -8px);
+}
+[data-theme="light"] .tt-rays {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
