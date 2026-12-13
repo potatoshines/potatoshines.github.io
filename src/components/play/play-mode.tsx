@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { about, education, site } from "@/content/site";
 import { experience } from "@/content/experience";
 import { projects } from "@/content/projects";
 import { plain } from "@/lib/placeholder";
+import { IntroSettings } from "./intro-settings";
+import { startIntroStars } from "./intro-stars";
 import "./play.css";
 
 /**
@@ -43,7 +45,11 @@ const content = {
   ],
 };
 
-type GameApi = { toggle: () => Promise<void> };
+type GameApi = {
+  toggle: (origin?: Element) => Promise<void>;
+  apply?: (s: object) => void;
+  listen?: (on: boolean) => void;
+};
 let loading: Promise<GameApi> | null = null;
 
 export function PlayMode() {
@@ -58,10 +64,33 @@ export function PlayMode() {
       m.mount({ content, navigate: (href: string) => routerRef.current.push(href) }) as GameApi,
     ));
 
-  // Preload once the page is idle so entering feels instant.
+  // Intro: for now every visit opens on a comic title card with a big Play
+  // button and a settings card; Play leads into the rover world ("Back to the
+  // site" leaves it). To retire it later, start `intro` as false.
+  const [intro, setIntro] = useState(true);
+  const introBtn = useRef<HTMLButtonElement>(null);
+  const starsRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    if (intro && starsRef.current) return startIntroStars(starsRef.current);
+  }, [intro]);
+  const going = useRef(false);
+  const start = () => {
+    if (going.current) return;
+    going.current = true;
+    void load()
+      .then((g) => g.toggle(introBtn.current ?? undefined))
+      .then(() => setIntro(false));
+  };
+
+  // Preload: right away while the intro is up, else once the page is idle.
+  useEffect(() => {
+    if (intro) {
+      void load();
+      return;
+    }
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
     idle(() => void load());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -184,6 +213,28 @@ export function PlayMode() {
         </button>
       </div>
 
+      {intro && (
+        <div id="play-intro" data-no-ripple>
+          <canvas ref={starsRef} className="i-stars" aria-hidden />
+          <div className="i-main">
+            <div className="i-stack">
+              <h1 data-text={site.name}>
+                <span>{site.name}</span>
+              </h1>
+              <button ref={introBtn} id="iplay" aria-label="Play" onClick={start}>
+                <span aria-hidden className="block size-full" dangerouslySetInnerHTML={{ __html: PLAY_SVG }} />
+              </button>
+              <p className="i-cap">Press play</p>
+            </div>
+            <IntroSettings
+              apply={(st) => void load().then((g) => g.apply?.(st))}
+              listen={(on) => void load().then((g) => g.listen?.(on))}
+            />
+          </div>
+          <div className="i-grain" aria-hidden />
+        </div>
+      )}
+
       <div className="play-wipe" id="w1" />
 
       <button
@@ -246,3 +297,4 @@ function printButtonSVG() {
   return `<svg viewBox="0 0 84 84" aria-hidden="true">${defs}${body}${icons}</svg>`;
 }
 const PLAY_SVG = printButtonSVG();
+

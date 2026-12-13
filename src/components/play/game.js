@@ -14,13 +14,14 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import * as THREE from "three";
 import { createAudio, MUSIC, DEFAULT_MUSIC, PHASE, DEFAULT_PHASE } from "./audio.js";
+import { PRESETS, PALS, DEF, loadSettings, saveSettings } from "./settings.js";
 
 let mounted = false;
 // Each copy of this module gets its own token. In development, live reload
 // loads a new copy while the old one is still wired to the page; mixing the two
 // scrambles the Settings panel, so a new copy reloads the page instead.
 const TOKEN = {};
-/** @type {{ toggle: () => Promise<void> } | null} */
+/** @type {any} */
 let api = null;
 
 /**
@@ -45,16 +46,9 @@ const FONT_DISPLAY = `${cssVar("--font-fraunces") || "Georgia"}, Georgia, serif`
 const FONT_BODY = `${cssVar("--font-dm-sans") || "system-ui"}, system-ui, sans-serif`;
 
 /* ---------- settings ---------- */
-const PRESETS={ink:{mode:0,outline:1.6,dot:7,offset:0,grain:.05},halftone:{mode:1,outline:.6,dot:7,offset:3.5,grain:.06},sketch:{mode:2,outline:2,dot:5,offset:0,grain:.16}};
-const PALS={
-slate:{bg:'#1a1f29',water:'#2b3a52',ground:'#6f7d92',road:'#4a5466',pad:'#8892a5',ink:'#0b0d12',acc:'#7C93B8',light:'#E6E9EE',dark:'#2c3442',mid:'#9aa6b8'},
-moonlit:{bg:'#0d1b2e',water:'#163457',ground:'#3f5f86',road:'#28405f',pad:'#5576a0',ink:'#03070d',acc:'#9fc4ff',light:'#eef4ff',dark:'#1a2c45',mid:'#6f8fb8'},
-paper:{bg:'#e6e9ee',water:'#9fb3cc',ground:'#c9d0da',road:'#a7b1c0',pad:'#dde2e9',ink:'#111418',acc:'#4a72b0',light:'#ffffff',dark:'#55606f',mid:'#dfe4ea'}};
-const DEF={style:'halftone',palette:'slate',twos:true,mode:1,outline:.6,dot:7,offset:3.5,grain:.06,music:DEFAULT_MUSIC,phaseSound:DEFAULT_PHASE,musicVol:.7,sfxVol:.7};
-const SKEY='play-settings';
-let S={...DEF};
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s)S={...S,...s}}catch{}
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch{}};
+// presets, palettes and defaults live in ./settings.js (the intro's settings card uses them too)
+let S=loadSettings();
+const save=()=>saveSettings(S);
 
 /* ---------- content ---------- */
 // Landmark positions are fixed by the world layout; text comes from src/content.
@@ -759,29 +753,68 @@ function splashURI(seed){
  let d='';for(let i=0;i<N;i++){const p=pts[i],q=pts[(i+1)%N],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];d+=(i?'Q':'M'+((pts[N-1][0]+p[0])/2).toFixed(1)+' '+((pts[N-1][1]+p[1])/2).toFixed(1)+'Q')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' '+m[0].toFixed(1)+' '+m[1].toFixed(1)}
  return 'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200"><defs><radialGradient id="g" r="0.5" cx="0.5" cy="0.5"><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".72"/></radialGradient></defs><path d="${d}Z" fill="url(#g)"/></svg>`)+'")'}
 const SPL=[splashURI(7),splashURI(4242)];
-function splash(el,uri,out){
+function splash(el,uri,out,ms=440){
  return new Promise(res=>{
-  const b=$('play').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  const b=(from||$('play')).getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
   const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+20,Sz=R/.42;
   const st=el.style;st.maskImage=st.webkitMaskImage=uri;
   const set=e=>{const s=Math.max(.01,e*Sz);st.maskSize=st.webkitMaskSize=`${s}px ${s}px`;st.maskPosition=st.webkitMaskPosition=`${x-s/2}px ${y-s/2}px`};
-  const dur=reduce?1:440,steps=6,t0=performance.now();set(out?0:1);
+  const dur=reduce?1:ms,steps=out&&ms>440?7:6,t0=performance.now();set(out?0:1);
   const f=now=>{const p=Math.min(1,(now-t0)/dur),q=Math.ceil(p*steps)/steps,e=1-Math.pow(1-q,2.4);set(out?e:1-e);p<1?requestAnimationFrame(f):res()};
   requestAnimationFrame(f)})}
+// Before the splash, the Play button (intro or corner) presses in and springs
+// back while a muffled black pulse spreads from it: blurred, grainy rings rather
+// than clean lines. Smooth, not on twos. The splash starts as the button springs
+// back, so the pulse keeps spreading over it and the two flow together.
+// Leaving (the home button), the same pulse runs inwards, quicker: the rings close
+// in on the button, it presses in as they arrive and a gentle, wide pulse
+// kicks back out, then the splash shrinks into it.
+const MUFFLE='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.15"/></filter><rect width="100%" height="100%" filter="url(#f)"/></svg>')+'")';
+function pulse(btn,inward=false){
+ const svg=btn&&btn.querySelector('svg');if(reduce||!svg)return Promise.resolve();
+ const b=btn.getBoundingClientRect(),D=b.width,cx=b.left+D/2,cy=b.top+D/2;
+ const EASE='cubic-bezier(.16,1,.3,1)';
+ const layer=(css)=>{const el=document.createElement('div');el.setAttribute('aria-hidden','true');
+  Object.assign(el.style,{position:'fixed',left:cx+'px',top:cy+'px',width:D+'px',height:D+'px',borderRadius:'50%',pointerEvents:'none',zIndex:61,
+   transform:'translate(-50%,-50%)',opacity:0,boxSizing:'border-box',maskImage:MUFFLE,webkitMaskImage:MUFFLE,maskSize:'140px',webkitMaskSize:'140px'},css);
+  document.body.append(el);return el};
+ // a soft dark swell around the button (clear in the middle so the button stays clean)
+ const bloom=layer({background:'radial-gradient(circle, rgba(11,13,18,0) 30%, rgba(11,13,18,.95) 39%, rgba(11,13,18,.45) 54%, rgba(11,13,18,0) 72%)',filter:'blur(6px)'});
+ const ring=(w,bl)=>layer({border:`${w}px solid #0b0d12`,filter:`blur(${bl}px)`});
+ const r1=ring(8,3),r2=ring(12,6);
+ // quick press in, then spring back past rest
+ svg.animate([{transform:'scale(1)',easing:'cubic-bezier(.4,0,.6,1)'},{transform:'scale(.9)',offset:.35,easing:'cubic-bezier(.2,1.6,.4,1)'},{transform:'scale(1)'}],{duration:inward?360:420,delay:inward?170:0});
+ // size eases out; opacity holds, then fades over the last part
+ const grow=(el,to,dur,delay,o0,inn=inward)=>{
+  if(inn){ // wide and faint, closing in and darkening, gone as it reaches the button
+   const sz=el.animate([{width:D*to+'px',height:D*to+'px'},{width:D+'px',height:D+'px'}],{duration:dur,delay,easing:'cubic-bezier(.55,0,.75,.4)',fill:'both'});
+   el.animate([{opacity:0},{opacity:o0,offset:.6},{opacity:0}],{duration:dur,delay,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'});return sz}
+  const sz=el.animate([{width:D+'px',height:D+'px'},{width:D*to+'px',height:D*to+'px'}],{duration:dur,delay,easing:EASE,fill:'both'});
+  el.animate([{opacity:o0},{opacity:o0,offset:.3},{opacity:0}],{duration:dur,delay,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'});return sz};
+ const kick=[];
+ if(inward){const kb=layer({background:bloom.style.background,filter:'blur(8px)'}),kr=ring(7,5);kick.push(kb,kr)}
+ const anims=inward?[grow(r2,3.6,300,0,.8),grow(r1,2.6,270,30,1),grow(bloom,2.5,240,60,1),
+   // the kickback: a gentle, wide outward pulse as the rings land
+   grow(kick[0],2.8,650,200,.55,false),grow(kick[1],3,700,205,.5,false)]
+  :[grow(bloom,2.5,650,90,1),grow(r1,2.6,700,110,1),grow(r2,3.6,850,190,.8)];
+ Promise.all(anims.map(a=>a.finished)).catch(()=>{}).then(()=>[bloom,r1,r2,...kick].forEach(e=>e.remove()));
+ return new Promise(res=>setTimeout(res,inward?400:340))}
 const unmask=el=>{const st=el.style;st.maskImage=st.webkitMaskImage='none'};
 function pop(out){if(reduce)return;document.querySelectorAll('#main section,#main article,header nav').forEach((el,i)=>{const f=[{transform:'none',opacity:1},{transform:`rotate(${i%2?2:-2}deg) scale(.94)`,opacity:.4}];el.animate(out?f:f.reverse(),{duration:300,delay:i*30,easing:'steps(3,end)'})})}
 let siteScroll=0;
-async function toggle(go){
+// where the enter splash spreads from: the Play button, or the intro's big button on first load
+let from=null;
+async function toggle(go,origin){
  if(busy)return;busy=true;
  if(mode==='site'){
   // every visit starts fresh in the Tutorial playground, whatever page or section the site is on
-  siteScroll=scrollY;audio.start(S.music);initGame();spawn('yard');yard.pending=true;yard.px=yard.pz=undefined;target=null;insideT=0;ghost.clear();G.snapCam();G.pose(0);
-  pop(true);$('w1').style.visibility='visible';await splash($('w1'),SPL[0],true);
+  siteScroll=scrollY;if(!audio.playing)audio.start(S.music);initGame();spawn('yard');yard.pending=true;yard.px=yard.pz=undefined;target=null;insideT=0;ghost.clear();G.snapCam();G.pose(0);
+  from=origin||null;await pulse(from||$('play'));pop(true);$('w1').style.visibility='visible';await splash($('w1'),SPL[0],true,540);
   const gm=$('game');gm.style.maskImage=gm.style.webkitMaskImage=SPL[1];gm.style.maskSize=gm.style.webkitMaskSize='0px 0px';
   gm.classList.add('painting');mode='game';document.body.classList.add('playing');G.resize();G.start();curArea=null;$('play').setAttribute('aria-label','Back to the site');
-  await splash(gm,SPL[1],true);unmask(gm);gm.classList.remove('painting');$('w1').style.visibility='hidden';document.querySelector('#game canvas').focus();
+  await splash(gm,SPL[1],true,540);unmask(gm);gm.classList.remove('painting');$('w1').style.visibility='hidden';from=null;document.querySelector('#game canvas').focus();
  }else{
-  hidePanel();audio.stop();
+  hidePanel();audio.stop();await pulse($('play'),true);
   const w=$('w1');w.style.maskImage=w.style.webkitMaskImage='none';w.style.visibility='visible';
   // back to the site exactly where the visitor left it (an "All projects" or "Full experience" link opens that page instead)
   if(go)navigate(go);
@@ -798,6 +831,9 @@ function leaveTo(href){if(mode==='game')toggle(href);else navigate(href)}
 // preload the world in the background once the page is idle
 (window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>{try{initGame()}catch(e){console.error(e)}});
 
-api={toggle:()=>toggle()};
+api={toggle:(origin)=>toggle(undefined,origin),
+ // the intro's settings card: its picks become the game's settings
+ apply:(p)=>{S={...S,...p};syncUI();G&&G.applyLook();audio.setMusic(S.music);save()},
+ listen:(on)=>{if(mode!=='site')return;if(on)audio.start(S.music);else audio.stop()}};
 return api;
 }

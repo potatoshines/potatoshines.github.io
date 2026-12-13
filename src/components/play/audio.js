@@ -391,6 +391,7 @@ export function createAudio() {
       o.start(t); o.stop(t + 0.2);
     },
     get muted() { return muted; },
+    get playing() { return playing; },
     setMuted(m) {
       muted = m;
       try { localStorage.setItem("play-muted", m ? "1" : "0"); } catch {}

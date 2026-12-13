@@ -237,3 +237,118 @@ body.playing #game { visibility: visible; }
   /* the open Settings panel ends above the joystick and Phase button */
   #look { max-height: calc(100% - 180px); }
 }
+
+/* ---------- Intro: the title card every visit opens on (for now) ----------
+   Modern and calm, with the game's print touches as accents: the cyan/red
+   offset, fine dots and grain. Motion here is smooth; only the settings
+   preview is posed on twos. */
+body:has(#play-intro) { overflow: hidden; }
+body:has(#play-intro) #play { display: none; }
+#play-intro {
+  --k: #0b0d12;
+  position: fixed; inset: 0; z-index: 44; overflow: hidden auto; overscroll-behavior: contain;
+  font-family: var(--font-body); color: #e6e9ee;
+  background: radial-gradient(ellipse 70% 55% at 85% 0%, rgba(73, 107, 150, 0.45), transparent 70%), #172438;
+}
+#play-intro .i-stars { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#play-intro .i-grain {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0.35; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.85%22%20numOctaves%3D%222%22%20seed%3D%229%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-1.2%20.95%22/%3E%3C/filter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23f%29%22%20opacity%3D%22.5%22/%3E%3C/svg%3E") 0 0/160px 160px;
+}
+#play-intro .i-main {
+  position: relative; z-index: 1; min-height: 100%; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px clamp(48px, 9vw, 140px);
+  padding: 48px 20px;
+}
+#play-intro .i-stack { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4vh, 36px); }
+
+/* name: upright Fraunces, filled with fine dots and grain, with the print offset */
+#play-intro h1 {
+  position: relative; isolation: isolate; margin: 0; white-space: nowrap;
+  font: 500 clamp(54px, 10vw, 128px)/1 var(--font-display); letter-spacing: -0.03em; font-optical-sizing: auto;
+  animation: i-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.1s;
+}
+/* the letters: fine dots and grain over a light fill (its own layer, above the offset copies) */
+#play-intro h1 span {
+  color: transparent;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22160%22%3E%3Cfilter%20id%3D%22f%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.85%22%20numOctaves%3D%222%22%20seed%3D%229%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-1.2%20.95%22/%3E%3C/filter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23f%29%22%20opacity%3D%22.2%22/%3E%3C/svg%3E") 0 0/110px 110px, radial-gradient(circle, rgba(23, 36, 56, 0.26) 28%, transparent 34%) 0 0/4px 4px, #eef1f5;
+  -webkit-background-clip: text; background-clip: text;
+}
+#play-intro h1::before, #play-intro h1::after {
+  content: attr(data-text); position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+#play-intro h1::before { color: rgba(79, 209, 255, 0.5); transform: translate(0.018em, 0.006em); }
+#play-intro h1::after { color: rgba(255, 90, 90, 0.45); transform: translate(0.036em, 0.012em); }
+@keyframes i-in { from { opacity: 0; transform: translateY(16px); } }
+
+/* the big Play button: same locked print art as the corner button */
+#iplay {
+  width: clamp(112px, 20vmin, 152px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%;
+  animation: i-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.35s;
+}
+@keyframes i-pop { from { opacity: 0; transform: scale(0.7); } }
+#iplay svg { width: 100%; height: 100%; overflow: visible; display: block; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+#iplay .ex { display: none; }
+#iplay .face { fill: #7c93b8; }
+#iplay .ht2, #iplay .sh { opacity: 0; }
+#iplay:hover svg, #iplay:focus-visible svg { transform: scale(1.08); }
+#iplay:active svg { transform: scale(0.92); }
+#iplay:hover .face, #iplay:focus-visible .face { fill: #f2545b; }
+#iplay:hover .ht1, #iplay:focus-visible .ht1 { opacity: 0; }
+#iplay:hover .ht2, #iplay:focus-visible .ht2, #iplay:hover .sh, #iplay:focus-visible .sh { opacity: 1; }
+#iplay .ht2 circle { fill: #a92e3a; }
+#iplay:focus-visible { outline: 2px solid #eef1f5; outline-offset: 6px; }
+#play-intro .i-cap { margin: 0; font: 500 14px var(--font-body); color: #a5b2c4; animation: i-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.55s; }
+
+/* settings card: dark glass, hairline edge; only the preview carries the print offset */
+#play-intro .i-card {
+  width: min(320px, 100%); box-sizing: border-box; font: 400 13px/1.4 var(--font-body);
+  background: rgba(15, 24, 39, 0.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 14px;
+  display: flex; flex-direction: column; gap: 14px;
+  animation: i-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.45s;
+}
+#play-intro .i-preview {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: 10px; background: #6f7d92;
+  box-shadow: 1.5px 0.5px 0 rgba(79, 209, 255, 0.5), 3px 1px 0 rgba(255, 90, 90, 0.42);
+}
+#play-intro .i-pages { display: grid; }
+#play-intro .i-page { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 12px; }
+#play-intro .i-page[data-on="false"] { visibility: hidden; opacity: 0; }
+#play-intro .i-page[data-on="true"] { animation: i-page 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes i-page { from { opacity: 0; transform: translateX(8px); } }
+#play-intro .i-row { display: flex; flex-direction: column; gap: 6px; }
+#play-intro .i-row > span { display: flex; align-items: center; justify-content: space-between; color: #a5b2c4; }
+#play-intro .i-seg { display: flex; flex-wrap: wrap; gap: 5px; }
+#play-intro .i-seg button, #play-intro .i-listen {
+  font: 500 13px var(--font-body); color: #d5dce6; background: transparent; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 11px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+#play-intro .i-seg button:hover, #play-intro .i-listen:hover { background: rgba(255, 255, 255, 0.07); }
+#play-intro .i-seg button[aria-pressed="true"] { background: #eef1f5; border-color: #eef1f5; color: #172438; }
+#play-intro .i-listen { font-size: 12px; padding: 2px 10px; min-width: 56px; }
+#play-intro .i-listen[aria-pressed="true"] { background: #f2545b; border-color: #f2545b; color: #fff; }
+#play-intro .i-link {
+  align-self: flex-start; font: 500 13px var(--font-body); color: #a5b2c4; background: none; border: 0; padding: 2px 0; cursor: pointer;
+  transition: color 0.15s;
+}
+#play-intro .i-link:hover { color: #eef1f5; }
+#play-intro .i-slider { display: flex; flex-direction: column; gap: 2px; color: #a5b2c4; }
+#play-intro .i-slider > span { display: flex; justify-content: space-between; }
+#play-intro .i-slider output { font-variant-numeric: tabular-nums; color: #e6e9ee; }
+#play-intro input[type="range"] { accent-color: #f2545b; width: 100%; margin: 0; }
+#play-intro .i-chk { display: flex; align-items: center; gap: 8px; color: #a5b2c4; }
+#play-intro .i-chk input { accent-color: #f2545b; margin: 0; }
+#play-intro .i-foot { display: flex; justify-content: space-between; margin-top: auto; }
+#play-intro :is(button, input):focus-visible { outline: 2px solid #eef1f5; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #play-intro .i-main { padding: 40px 18px 48px; align-content: flex-start; }
+  #play-intro .i-stack { margin-top: 4vh; }
+  #play-intro .i-card { width: min(360px, 100%); }
+  #play-intro .i-preview { width: min(220px, 100%); align-self: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #play-intro *, #play-intro *::before { animation: none !important; }
+}
