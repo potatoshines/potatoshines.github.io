@@ -300,6 +300,17 @@ body:has(#play-intro) #play { display: none; }
 #iplay:focus-visible { outline: 2px solid #eef1f5; outline-offset: 6px; }
 #play-intro .i-cap { margin: 0; font: 500 14px var(--font-body); color: #a5b2c4; animation: i-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.55s; }
 
+/* profile links: quiet outline pills, matching the settings card's buttons */
+#play-intro .i-links { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; animation: i-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both 0.65s; }
+#play-intro .i-links a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 0 16px;
+  font: 500 14px var(--font-body); color: #d5dce6; text-decoration: none;
+  background: rgba(15, 24, 39, 0.4); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+#play-intro .i-links a:hover { color: #eef1f5; background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.28); }
+#play-intro .i-links svg { width: 16px; height: 16px; flex: none; }
+
 /* settings card: dark glass, hairline edge; only the preview carries the print offset */
 #play-intro .i-card {
   width: min(320px, 100%); box-sizing: border-box; font: 400 13px/1.4 var(--font-body);
@@ -341,7 +352,7 @@ body:has(#play-intro) #play { display: none; }
 #play-intro .i-chk { display: flex; align-items: center; gap: 8px; color: #a5b2c4; }
 #play-intro .i-chk input { accent-color: #f2545b; margin: 0; }
 #play-intro .i-foot { display: flex; justify-content: space-between; margin-top: auto; }
-#play-intro :is(button, input):focus-visible { outline: 2px solid #eef1f5; outline-offset: 2px; }
+#play-intro :is(button, input, a):focus-visible { outline: 2px solid #eef1f5; outline-offset: 2px; }
 @media (max-width: 760px) {
   #play-intro .i-main { padding: 40px 18px 48px; align-content: flex-start; }
   #play-intro .i-stack { margin-top: 4vh; }
